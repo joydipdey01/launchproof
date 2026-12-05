@@ -1,0 +1,16 @@
+import { createServerClient } from "@supabase/ssr";
+import { cookies } from "next/headers";
+
+/** Supabase client bound to the signed-in user's session (RLS applies). */
+export function createClient() {
+  const store = cookies();
+  return createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+    cookieOptions: { path: "/", sameSite: "lax", secure: process.env.NODE_ENV === "production" },
+    cookies: {
+      getAll: () => store.getAll(),
+      setAll: (list) => {
+        try { list.forEach(({ name, value, options }) => store.set(name, value, options)); } catch { /* called from a Server Component */ }
+      },
+    },
+  });
+}
