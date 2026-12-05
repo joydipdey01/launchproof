@@ -1,4 +1,4 @@
-import { createServerClient } from "@supabase/ssr";
+import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
 /** Supabase client bound to the signed-in user's session (RLS applies). */
@@ -8,7 +8,7 @@ export function createClient() {
     cookieOptions: { path: "/", sameSite: "lax", secure: process.env.NODE_ENV === "production" },
     cookies: {
       getAll: () => store.getAll(),
-      setAll: (list) => {
+      setAll: (list: { name: string; value: string; options: CookieOptions }[]) => {
         try { list.forEach(({ name, value, options }) => store.set(name, value, options)); } catch { /* called from a Server Component */ }
       },
     },
